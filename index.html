@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>V.P.T.J.</title>
+<meta name="claude:search" content="V.P.T.J. is a retro colony trading game for one to four players at one screen, in the spirit of the 1983 classic M.U.L.E. Players claim land on an alien planet, buy and outfit robots, install them to produce food, energy, ore and crystal, then haggle in live auctions. Coral plains, a teal river and plum mountains, with computer opponents.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#34173f;--deep:#24102d;--panel:#4b2357;--ink:#fff3e2;--soft:#e2c3d8;--hot:#ffe04a;--coral:#ff8d6b;--teal:#27b9b2}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:600 16px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip;touch-action:manipulation}
+h1,h2,h3{font-family:"Lilita One",Nunito,sans-serif;font-weight:400;line-height:1.05;margin:0}
+p{margin:0}
+button,input,select{font:800 16px/1.2 Nunito,system-ui,sans-serif;color:inherit;border:0;border-radius:10px;min-height:44px;padding:8px 14px}
+button{background:#6b3879;cursor:pointer;user-select:none;-webkit-user-select:none}
+button:hover{background:#7d458c}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+button.go{background:var(--hot);color:#34173f;font-size:18px;padding:10px 24px}
+button.go:hover{background:#fff08c}
+button[aria-pressed=true]{background:var(--teal);color:#0d2b2d}
+main{max-width:1060px;margin:0 auto;padding:10px 16px 20px;display:grid;gap:10px}
+header{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header h1{font-size:26px;color:var(--hot);margin-right:6px}
+#phase{flex:1 1 120px;color:var(--soft)}
+#stage{position:relative;border-radius:18px;overflow:hidden;background:var(--deep);box-shadow:0 0 0 5px #6b3879,0 10px 0 5px var(--deep)}
+canvas{display:block;width:100%;aspect-ratio:9/5;touch-action:none}
+#over{position:absolute;inset:0;overflow:auto;display:grid;place-items:center;padding:14px;background:#24102dbb}
+#over:empty{display:none}
+.card{background:var(--panel);border-radius:16px;padding:18px 20px;max-width:680px;width:100%;display:grid;gap:12px}
+.card h2{font-size:30px;color:var(--hot)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#say{min-height:48px;display:flex;align-items:center;gap:12px;justify-content:space-between;padding-top:4px}
+#act{flex:none}
+#people{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.who{background:var(--deep);border-radius:12px;padding:8px 10px;border-top:5px solid var(--c);line-height:1.3}
+.who.on{background:var(--panel)}
+.who b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who strong{font:400 21px/1.1 "Lilita One",Nunito,sans-serif;color:var(--hot)}
+.goods{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;font-size:15px}
+.goods span{display:flex;align-items:center;gap:2px}
+svg.i{width:17px;height:17px;flex:none}
+#store{color:var(--soft);display:flex;flex-wrap:wrap;gap:4px 14px;font-size:15px}
+#store span{display:inline-flex;align-items:center;gap:4px}
+#pads{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+#pads:empty{display:none}
+.pad{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--deep);border-radius:12px;padding:8px;border-top:5px solid var(--c);touch-action:none}
+.pad small{grid-column:1/-1;font-size:14px;color:var(--soft)}
+.pad button{font-size:20px;touch-action:none}
+.slot{display:grid;grid-template-columns:52px minmax(0,1fr) minmax(0,1.1fr) auto;gap:8px;align-items:center}
+.slot canvas{width:52px;height:52px;aspect-ratio:1;background:var(--c);border-radius:12px}
+.slot input,.slot select{background:var(--deep);width:100%}
+.slot small{grid-column:2/-1;color:var(--soft);font-size:14px;margin-top:-4px}
+table{width:100%;border-collapse:collapse}
+td,th{text-align:right;padding:5px 6px;font-variant-numeric:tabular-nums}
+td:first-child,th:first-child{text-align:left}
+th{color:var(--soft);font-size:14px}
+tbody tr{border-top:1px solid #7d458c}
+.dot{display:inline-block;width:12px;height:12px;border-radius:4px;background:var(--c);margin-right:7px}
+.seg button{padding:6px 11px}
+dialog{border:0;border-radius:18px;background:var(--panel);color:var(--ink);max-width:660px;width:calc(100% - 32px);padding:22px}
+dialog::backdrop{background:#24102dcc}
+dialog h2{font-size:30px;color:var(--hot)}dialog h3{font-size:20px;margin-top:14px}
+kbd{background:var(--deep);border-radius:5px;padding:1px 7px;font:inherit}
+@media(max-width:620px){
+ #people{grid-template-columns:1fr 1fr}
+ header h1{font-size:22px;margin:0}header button{padding:6px 9px;font-size:14px}#phase{font-size:14px;line-height:1.2;flex-basis:80px}
+ #stage.open canvas#cv{position:absolute;top:0}#stage.open #over{position:relative}
+ #stage.title{padding-bottom:68px}
+ .seg{flex-wrap:nowrap}.seg button{padding:6px 8px;font-size:14px}.dot{margin-right:4px}td:first-child{white-space:nowrap}
+ .card{padding:14px;gap:10px}.card h2{font-size:25px}
+ .slot{grid-template-columns:44px minmax(0,1fr) auto}.slot canvas{width:44px;height:44px}
+ .slot select{grid-column:2/-1;grid-row:2}.slot small{grid-column:2/-1;grid-row:3;margin:0}
+ table{font-size:14px}td,th{padding:4px 3px}
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>V.P.T.J.</h1>
+    <span id="phase"></span>
+    <button id="fast" aria-pressed="false">Fast</button>
+    <button id="mute" aria-pressed="true">Sound</button>
+    <button id="help">Help</button>
+  </header>
+  <div id="stage"><canvas id="cv" aria-label="Game board"></canvas><div id="over"></div></div>
+  <div id="say"><p id="msg" role="status"></p><button id="act" class="go" hidden>Install</button></div>
+  <div id="pads"></div>
+  <div id="people"></div>
+  <div id="store"></div>
+</main>
+<dialog id="rules" aria-label="How to play">
+  <h2>How to play</h2>
+  <p>Four settlers, one planet. The richest one wins, but the colony has to survive too.</p>
+  <h3>1. Claim land</h3>
+  <p>A marker sweeps over the free plots. Press your <b>▲</b> key, or tap the board if you play alone, when it is on the one you want. The river is best for food, plains for energy, mountains for ore.</p>
+  <h3>2. Work your land</h3>
+  <p>Walk with the arrow keys or <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd>, or tap where you want to go. Buy a V.P.T.J. robot at the stable, outfit it in a shop, lead it out of town to your plot and press <kbd>Space</kbd> or the Install button. End your turn at the pub: the earlier you get there, the more you win.</p>
+  <p>Eat enough and you get a long turn. Go hungry and it is short. In the mountains you may spot a glimmer: catch it without a robot in tow for a reward. The assay office lends you a kit to look for crystal.</p>
+  <h3>3. Harvest</h3>
+  <p>Each robot needs 1 energy, except on energy plots. Neighbouring plots of the same kind, and every third one you own, produce more. Half your leftover food and a quarter of your energy spoil.</p>
+  <h3>4. Auction</h3>
+  <p>Buyers start at the bottom and walk up to offer more. Sellers start at the top and walk down to ask less. When they meet, goods change hands for as long as they stand there. The store buys at the bottom line, and sells at the top line while it has stock.</p>
+  <h3>Keys for auctions and land</h3>
+  <p>Player 1 <kbd>W</kbd> <kbd>S</kbd>, player 2 <kbd>↑</kbd> <kbd>↓</kbd>, player 3 <kbd>I</kbd> <kbd>K</kbd>, player 4 <kbd>T</kbd> <kbd>G</kbd>. Playing alone, arrows work too.</p>
+  <p style="margin-top:16px"><button class="go" id="shut">Back to the game</button> <button id="quit">Quit to title</button></p>
+  <p>The game is saved at the start of every round.</p>
+</dialog>
+<script src="rules.js"></script>
+<script src="art.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
